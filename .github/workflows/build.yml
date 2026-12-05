@@ -20,6 +20,17 @@ jobs:
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev build-essential
           pip install buildozer "cython==0.29.37"
 
+      # 1st run: only prepares the SDK/NDK (it may fail on build-tools rc, that is OK)
+      - name: Prepare SDK
+        run: buildozer -v android debug || true
+
+      # Install a stable build-tools so buildozer does not use the broken rc version
+      - name: Install stable build-tools
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;35.0.0" "platform-tools" || true
+          ls $SDK/build-tools
+
       - name: Build APK
         run: buildozer -v android debug
 
